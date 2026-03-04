@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cumpleaños de Olga Lucia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf6f0;
+      --gold: #c9a96e;
+      --gold-light: #e8d5b0;
+      --gold-dark: #a07840;
+      --brown: #4a3020;
+      --brown-light: #8a6a52;
+      --white: #ffffff;
+    }
+
+    html, body {
+      height: 100%; width: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      min-height: 100svh;
+      background: #100800;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(201,169,110,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(201,169,110,0.06) 0%, transparent 50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      overflow: hidden;
+      padding: 6px 0 4px;
+      /* CRITICAL: do NOT set touch-action on body — it blocks page swipes */
+    }
+
+    /* ── MUSIC BUTTON (floating top-right) ── */
+    #music-btn {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 999;
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(201,169,110,0.6);
+      background: rgba(16,8,0,0.72);
+      backdrop-filter: blur(8px);
+      color: var(--gold-light);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    }
+    #music-btn:active { transform: scale(0.92); }
+    #music-btn.muted { opacity: 0.45; }
+
+    /* ── BOOK WRAP ── */
+    .book-wrap {
+      perspective: 1800px;
+      width: 100%;
+      max-width: 420px;
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: min(620px, calc(100svh - 90px));
+      position: relative;
+      padding: 0 14px;
+      /* swipe target — touch-action: none lets JS handle it */
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ── PAGES ── */
+    .page {
+      position: absolute;
+      top: 0; left: 14px; right: 14px; bottom: 0;
+      border-radius: 3px 16px 16px 3px;
+      background: var(--cream);
+      box-shadow: 6px 8px 36px rgba(0,0,0,0.4), -1px 0 6px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1.000),
+                  box-shadow 0.9s ease;
+      backface-visibility: hidden;
+      will-change: transform;
+    }
+
+    #page1 { z-index: 3; }
+    #page2 { z-index: 2; }
+    #page3 { z-index: 1; }
+
+    .page.turned {
+      transform: rotateY(-180deg);
+      box-shadow: -6px 8px 36px rgba(0,0,0,0.3);
+      pointer-events: none;
+    }
+
+    .page::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #ede5d8 0%, #d5c9b8 100%);
+      backface-visibility: hidden;
+      transform: rotateY(180deg);
+      border-radius: inherit;
+    }
+
+    .page::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0; width: 5px;
+      background: linear-gradient(to bottom, var(--gold-light), var(--gold), var(--gold-light));
+      z-index: 10;
+    }
+
+    .page-inner {
+      position: absolute; inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    /* ══ PAGE 1 ══ */
+    #page1 .page-inner { justify-content: flex-start; padding: 0; }
+
+    .p1-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 75% 8%,  rgba(201,169,110,0.22) 0%, transparent 55%),
+        radial-gradient(ellipse at 15% 92%, rgba(201,169,110,0.14) 0%, transparent 45%),
+        var(--cream);
+    }
+
+    .p1-top {
+      position: relative; z-index: 2;
+      width: 100%; text-align: center;
+      padding: 10px 20px 6px; flex-shrink: 0;
+    }
+    .ornament {
+      font-size: 16px; color: var(--gold);
+      letter-spacing: 12px; opacity: 0.75;
+    }
+    .invite-text {
+      font-size: 10px; letter-spacing: 3.5px;
+      text-transform: uppercase; color: var(--brown-light);
+      margin-top: 3px; font-weight: 300;
+    }
+
+    .photo-wrap {
+      position: relative; z-index: 2;
+      width: calc(100% - 28px);
+      flex: 1 1 0; min-height: 0;
+      margin: 4px 14px 0;
+      border-radius: 3px; overflow: hidden;
+      border: 5px solid var(--white);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.22), 0 0 0 1px var(--gold-light);
+    }
+    .photo-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 12%; display: block;
+    }
+    .photo-corner {
+      position: absolute; width: 16px; height: 16px;
+      border-color: var(--gold); border-style: solid;
+      opacity: 0.65; z-index: 3;
+    }
+    .tl { top:5px; left:5px;   border-width:2px 0 0 2px; }
+    .tr { top:5px; right:5px;  border-width:2px 2px 0 0; }
+    .bl { bottom:5px; left:5px; border-width:0 0 2px 2px; }
+    .br { bottom:5px; right:5px; border-width:0 2px 2px 0; }
+
+    .p1-bottom {
+      position: relative; z-index: 2;
+      width: 100%; text-align: center;
+      padding: 8px 14px 10px; flex-shrink: 0;
+    }
+    .fifty {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(38px, 11vw, 52px);
+      font-weight: 700; color: var(--gold);
+      line-height: 1; letter-spacing: -1px;
+    }
+    .vida-amor {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(13px, 3.8vw, 16px);
+      color: var(--brown-light); letter-spacing: 2px;
+      margin-top: 2px; margin-bottom: 6px;
+    }
+    .divider-line {
+      width: 55px; height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      margin: 5px auto 7px;
+    }
+    .name-main {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(14px, 4vw, 18px);
+      font-weight: 700; color: var(--brown);
+      letter-spacing: 1.5px; line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .date-line {
+      font-size: 10px; letter-spacing: 2.5px;
+      color: var(--gold-dark); text-transform: uppercase;
+      margin-top: 5px; opacity: 0.85;
+    }
+
+    /* ══ PAGE 2 ══ */
+    #page2 .page-inner { padding: 14px 14px 12px 18px; justify-content: flex-start; }
+
+    .eyebrow {
+      font-size: 10px; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 4px;
+      display: flex; align-items: center; gap: 7px;
+      width: 100%; flex-shrink: 0;
+    }
+    .eyebrow::before, .eyebrow::after {
+      content: ''; flex:1; height:1px; background: var(--gold-light);
+    }
+    .sec-head {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(17px, 5vw, 21px);
+      color: var(--brown); text-align: center;
+      margin-bottom: 8px; width: 100%; flex-shrink: 0;
+    }
+    .map-shell {
+      width: 100%;
+      border-radius: 10px; overflow: hidden;
+      border: 3px solid var(--white);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.16), 0 0 0 1px var(--gold-light);
+      flex: 1 1 0; min-height: 0; margin-bottom: 8px;
+    }
+    .map-shell iframe { width: 100%; height: 100%; border: none; display: block; }
+    .address-pill {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(201,169,110,0.12), rgba(201,169,110,0.04));
+      border: 1px solid var(--gold-light);
+      border-radius: 12px;
+      padding: 10px 14px; text-align: center;
+      font-size: clamp(12px, 3.4vw, 14px);
+      color: var(--brown); line-height: 1.55; flex-shrink: 0;
+    }
+    .address-pill strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(13px, 3.8vw, 15px); margin-bottom: 1px;
+    }
+    .address-pill .gold { color: var(--gold-dark); font-weight: 600; }
+    .maps-link {
+      display: block; text-align: center;
+      font-size: 12px; color: var(--gold);
+      letter-spacing: 1px; text-decoration: underline;
+      text-underline-offset: 3px; margin-top: 8px; flex-shrink: 0;
+    }
+
+    /* ══ PAGE 3 ══ */
+    #page3 .page-inner { padding: 14px 14px 12px 18px; justify-content: flex-start; }
+
+    .info-card {
+      width: 100%; background: white;
+      border: 1px solid var(--gold-light);
+      border-radius: 12px;
+      padding: clamp(9px, 2.5vw, 13px) 13px;
+      margin-bottom: 9px;
+      display: flex; align-items: center; gap: 11px; flex-shrink: 0;
+    }
+    .ic-icon { font-size: clamp(20px, 5.5vw, 26px); flex-shrink: 0; }
+    .ic-body { flex: 1; }
+    .ic-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 1px; }
+    .ic-value { font-family: 'Playfair Display', serif; font-size: clamp(14px, 3.8vw, 16px); color: var(--brown); line-height: 1.2; }
+    .ic-sub { font-size: 11px; color: var(--brown-light); margin-top: 1px; }
+
+    .gold-rule {
+      width: 100%; height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold-light), transparent);
+      margin: 4px 0 11px; flex-shrink: 0;
+    }
+
+    .btn-wa {
+      display: block; width: 100%;
+      background: linear-gradient(135deg, #28d968, #1db954);
+      color: white;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(14px, 4vw, 17px);
+      font-weight: 700;
+      padding: clamp(13px, 3.8vw, 17px) 20px;
+      border-radius: 50px; border: none; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(40,217,104,0.38);
+      transition: transform 0.18s;
+      letter-spacing: 0.4px; flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .btn-wa:active { transform: scale(0.97); }
+
+    .note-tiny {
+      font-size: 10px; color: var(--brown-light);
+      text-align: center; margin-top: 6px;
+      letter-spacing: 1.5px; text-transform: uppercase; flex-shrink: 0;
+    }
+    #ok-msg {
+      display: none;
+      background: #d4edda; color: #155724;
+      border-radius: 10px; padding: 9px 14px;
+      font-size: 13px; text-align: center;
+      margin-top: 8px; font-weight: 600; flex-shrink: 0;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      display: flex; justify-content: center;
+      align-items: center; gap: 14px;
+      margin-top: 12px; flex-shrink: 0;
+    }
+    .nav-btn {
+      background: rgba(201,169,110,0.12);
+      border: 1.5px solid rgba(201,169,110,0.55);
+      color: var(--gold-light); font-size: 24px;
+      width: 50px; height: 50px; border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .nav-btn:active:not(:disabled) { background: rgba(201,169,110,0.28); transform: scale(0.93); }
+    .nav-btn:disabled { opacity: 0.25; pointer-events: none; }
+
+    .dots { display: flex; gap: 9px; align-items: center; }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: rgba(201,169,110,0.22);
+      border: 1.5px solid rgba(201,169,110,0.55);
+      transition: background 0.3s, transform 0.3s;
+    }
+    .dot.on { background: var(--gold); transform: scale(1.3); border-color: var(--gold); }
+
+    .swipe-hint {
+      font-size: 9px; color: rgba(201,169,110,0.35);
+      letter-spacing: 2px; text-transform: uppercase;
+      text-align: center; margin-top: 6px; flex-shrink: 0;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .book-wrap { animation: fadeUp 0.9s ease both; }
+
+    /* ── YOUTUBE (hidden, audio only) ── */
+    #yt-player { position: fixed; top: -9999px; left: -9999px; width: 1px; height: 1px; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     🎵 MUSIC BUTTON
+══════════════════════════════════════════ -->
+<button id="music-btn" onclick="toggleMusic()" title="Música">🎵</button>
+
+<!-- ══════════════════════════════════════════
+     🎬 YOUTUBE PLAYER (hidden — audio only)
+     ─────────────────────────────────────────
+     INSTRUCCIONES PARA CAMBIAR LA CANCIÓN:
+     1. Ve a YouTube y abre la canción que quieres
+     2. Copia el VIDEO ID de la URL:
+        youtube.com/watch?v= ►► ESTE_ES_EL_ID ◄◄
+     3. Reemplaza "AQUI_VA_EL_ID_DEL_VIDEO" abajo
+        con ese ID (solo los caracteres después de ?v=)
+
+     EJEMPLO:
+        URL:   youtube.com/watch?v=dQw4w9WgXcQ
+        ID:    dQw4w9WgXcQ
+        Pones: src="...embed/dQw4w9WgXcQ?..."
+
+     SUGERENCIAS DE CANCIONES:
+     · "Años" - Cali & El Dandee
+     · "Mi mayor deseo" - Galy Galiano
+     · "Besos de Lejos" - Maluma
+     · Cualquier balada o canción favorita de Olga
+══════════════════════════════════════════ -->
+<iframe id="yt-player"
+  src="https://www.youtube.com/embed/AQUI_VA_EL_ID_DEL_VIDEO?autoplay=1&mute=0&loop=1&playlist=AQUI_VA_EL_ID_DEL_VIDEO&controls=0&enablejsapi=1"
+  allow="autoplay; encrypted-media"
+  allowfullscreen>
+</iframe>
+
+<div class="book-wrap" id="book">
+
+  <!-- PAGE 1 -->
+  <div class="page" id="page1">
+    <div class="p1-bg"></div>
+    <div class="page-inner">
+      <div class="p1-top">
+        <div class="ornament">✦ &nbsp;✦ &nbsp;✦</div>
+        <div class="invite-text">Te invita a celebrar</div>
+      </div>
+      <div class="photo-wrap">
+        <img src="WhatsApp_Image_2026-02-18_at_9_17_32_PM.jpeg" alt="Olga Lucia" />
+        <div class="photo-corner tl"></div>
+        <div class="photo-corner tr"></div>
+        <div class="photo-corner bl"></div>
+        <div class="photo-corner br"></div>
+      </div>
+      <div class="p1-bottom">
+        <div class="fifty">50</div>
+        <div class="vida-amor">· años de vida y amor ·</div>
+        <div class="divider-line"></div>
+        <div class="name-main">Olga Lucia<br>Garcia Rojas</div>
+        <div class="date-line">Sábado 18 de Abril &nbsp;·&nbsp; 7:00 p.m.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="page" id="page2">
+    <div class="page-inner">
+      <div class="eyebrow">Ubicación</div>
+      <div class="sec-head">¿Cómo llegar?</div>
+      <div class="map-shell">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d997.8!2d-75.3520!3d6.4420!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e468a09c5de8481%3A0x7dd63b59e83d77b8!2sVereda+El+Cortao%2C+Barbosa%2C+Antioquia!5e0!3m2!1ses!2sco!4v1700000000000!5m2!1ses!2sco"
+          allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Ubicación evento">
+        </iframe>
+      </div>
+      <div class="address-pill">
+        <strong>📍 Vereda El Cortao</strong>
+        Vía Corregimiento del Hatillo a Barbosa<br>
+        <span class="gold">Barbosa, Antioquia</span>
+      </div>
+      <a class="maps-link"
+         href="https://maps.google.com/?q=Vereda+El+Cortao+Barbosa+Antioquia+Colombia"
+         target="_blank" rel="noopener">
+        Abrir en Google Maps →
+      </a>
+    </div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="page" id="page3">
+    <div class="page-inner">
+      <div class="eyebrow">Detalles</div>
+      <div class="sec-head">La velada</div>
+      <div class="info-card">
+        <div class="ic-icon">📅</div>
+        <div class="ic-body">
+          <div class="ic-label">Fecha</div>
+          <div class="ic-value">Sábado, 18 de Abril</div>
+          <div class="ic-sub">2026 · 7:00 p.m.</div>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon">📍</div>
+        <div class="ic-body">
+          <div class="ic-label">Lugar</div>
+          <div class="ic-value">Vereda El Cortao</div>
+          <div class="ic-sub">Vía Hatillo a Barbosa, Antioquia</div>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon">🤍</div>
+        <div class="ic-body">
+          <div class="ic-label">Dress Code</div>
+          <div class="ic-value">Vestido Blanco</div>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="ic-icon">🎁</div>
+        <div class="ic-body">
+          <div class="ic-label">Regalo</div>
+          <div class="ic-value">Lluvia de Sobres</div>
+        </div>
+      </div>
+      <div class="gold-rule"></div>
+      <button class="btn-wa" onclick="confirmar()">
+        ✉&nbsp; Confirmar asistencia por WhatsApp
+      </button>
+      <p class="note-tiny">Previa confirmación requerida</p>
+      <div id="ok-msg">¡Gracias! Abriendo WhatsApp… 🥳</div>
+    </div>
+  </div>
+
+</div><!-- /book-wrap -->
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn" id="btn-prev" onclick="prevPage()" disabled>‹</button>
+  <div class="dots">
+    <div class="dot on" id="d0"></div>
+    <div class="dot" id="d1"></div>
+    <div class="dot" id="d2"></div>
+  </div>
+  <button class="nav-btn" id="btn-next" onclick="nextPage()">›</button>
+</div>
+<div class="swipe-hint">← desliza para pasar la página →</div>
+
+<script>
+  /* ══ PAGE LOGIC ══ */
+  let cur = 0;
+  let animating = false;
+  const pages = ['page1','page2','page3'].map(id => document.getElementById(id));
+  const dots  = ['d0','d1','d2'].map(id => document.getElementById(id));
+  const prev  = document.getElementById('btn-prev');
+  const next  = document.getElementById('btn-next');
+
+  function render() {
+    dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+    prev.disabled = cur === 0;
+    next.disabled = cur === pages.length - 1;
+  }
+
+  function nextPage() {
+    if (animating || cur >= pages.length - 1) return;
+    animating = true;
+    pages[cur].classList.add('turned');
+    cur++;
+    render();
+    setTimeout(() => { animating = false; }, 950);
+  }
+
+  function prevPage() {
+    if (animating || cur <= 0) return;
+    animating = true;
+    cur--;
+    pages[cur].classList.remove('turned');
+    render();
+    setTimeout(() => { animating = false; }, 950);
+  }
+
+  /* ══ SWIPE — attached to the book element, not document ══
+     Using pointerevents so it works on ALL mobile browsers
+     (iOS Safari, Chrome Android, Samsung Browser, etc.)      */
+  const book = document.getElementById('book');
+  let ptx = 0, pty = 0, ptid = null;
+
+  book.addEventListener('pointerdown', e => {
+    // only track primary pointer (finger or first touch)
+    if (e.isPrimary) {
+      ptx = e.clientX;
+      pty = e.clientY;
+      ptid = e.pointerId;
+      book.setPointerCapture(e.pointerId);
+    }
+  }, { passive: true });
+
+  book.addEventListener('pointerup', e => {
+    if (!e.isPrimary || e.pointerId !== ptid) return;
+    const dx = e.clientX - ptx;
+    const dy = e.clientY - pty;
+    // Only trigger if horizontal movement dominates and exceeds threshold
+    if (Math.abs(dx) > Math.abs(dy) * 1.2 && Math.abs(dx) > 40) {
+      dx < 0 ? nextPage() : prevPage();
+    }
+  }, { passive: true });
+
+  /* ══ MUSIC ══ */
+  let muted = false;
+  const player = document.getElementById('yt-player');
+  const btn    = document.getElementById('music-btn');
+
+  function toggleMusic() {
+    muted = !muted;
+    // Reload src with mute param toggled
+    const base = player.src.replace(/[?&]mute=\d/, '');
+    // We control via postMessage to YT iframe API
+    player.contentWindow.postMessage(
+      JSON.stringify({ event: 'command', func: muted ? 'mute' : 'unMute', args: [] }),
+      '*'
+    );
+    btn.textContent = muted ? '🔇' : '🎵';
+    btn.classList.toggle('muted', muted);
+  }
+
+  /* ══ WA CONFIRM ══ */
+  function confirmar() {
+    document.getElementById('ok-msg').style.display = 'block';
+    const num = "573137444961";
+    const msg = "¡Hola Olga Lucia! 🥳 Confirmo mi asistencia a tu cumpleaños el sábado 18 de abril. ¡Allá nos vemos!";
+    setTimeout(() => window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank'), 800);
+  }
+</script>
+</body>
+</html>
